@@ -1,0 +1,73 @@
+#include <graphics.h>
+#include <conio.h>
+
+int main() {
+    int gd = DETECT, gm, x, y, r = 20;
+    char ch;
+    int i;
+
+    initgraph(&gd, &gm, "");
+    x = getmaxx() / 2;
+    y = getmaxy() / 2;
+
+    setcolor(WHITE);
+    circle(x, y, r);
+    floodfill(x, y, WHITE);
+
+    while (1) {
+        if (kbhit()) {
+            ch = getch();
+            cleardevice();
+
+            switch (ch) {
+                case 75: // Left arrow
+                    x -= 10;
+                    break;
+                case 72: // Up arrow
+                    y -= 10;
+                    break;
+                case 77: // Right arrow
+                    x += 10;
+                    break;
+                case 80: // Down arrow
+                    y += 10;
+                    break;
+                case 27: // Escape key
+                    closegraph();
+                    return 0;
+            }
+
+            setcolor(WHITE);
+            circle(x, y, r);
+            floodfill(x, y, WHITE);
+
+            // Check for collision with edges
+            if (x - r <= 0 || x + r >= getmaxx() ||
+                y - r <= 0 || y + r >= getmaxy()) {
+                // Draw crack
+                setcolor(BLACK);
+                int dx = -r;
+                int dy = -r;
+                for (i = 0; i < 10; i++) {
+                    line(x + dx, y + dy, x + dx + 10, y + dy + 10);
+                    dx += 10;
+                    if (i % 2 == 0) {
+                        dy -= 10;
+                    } else {
+                        dy += 10;
+                    }
+                }
+
+                // Display message
+                setcolor(RED);
+                outtextxy(100, 200, "Circle Cracked!");
+                getch();
+                closegraph();
+                return 0;
+            }
+        }
+    }
+
+    closegraph();
+    return 0;
+}
